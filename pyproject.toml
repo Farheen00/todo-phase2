@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "todo_app"
+version = "0.1.0"
+description = "Phase I Todo Application - In-memory console application"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+
+[project.scripts]
+todo-app = "todo_app.cli.main:main"
+
+[tool.setuptools]
+packages = ["todo_app", "todo_app.models", "todo_app.services", "todo_app.cli"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

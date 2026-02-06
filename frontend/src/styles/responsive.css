@@ -1,0 +1,122 @@
+/* Responsive UI patterns */
+
+/* Mobile-first responsive design */
+
+/* Small devices (landscape phones, 576px and up) */
+@media (min-width: 576px) {
+  .container-sm {
+    max-width: 540px;
+  }
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+  .container-md {
+    max-width: 720px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Large devices (desktops, 992px and up) */
+@media (min-width: 992px) {
+  .container-lg {
+    max-width: 960px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Extra large devices (large desktops, 1200px and up) */
+@media (min-width: 1200px) {
+  .container-xl {
+    max-width: 1140px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Responsive typography */
+.responsive-title {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.responsive-text {
+  font-size: clamp(1rem, 2.5vw, 1.125rem);
+}
+
+/* Responsive spacing */
+.responsive-padding {
+  padding: clamp(0.5rem, 2vw, 1rem);
+}
+
+.responsive-margin {
+  margin: clamp(0.5rem, 2vw, 1rem);
+}
+
+/* Hide elements on small screens */
+@media (max-width: 767px) {
+  .hidden-sm {
+    display: none;
+  }
+}
+
+/* Show elements only on small screens */
+@media (max-width: 767px) {
+  .show-sm {
+    display: block;
+  }
+}
+
+/* Responsive navigation */
+.responsive-nav {
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .responsive-nav {
+    flex-direction: row;
+  }
+}
+
+/* Responsive form elements */
+.responsive-input {
+  width: 100%;
+  min-width: auto;
+}
+
+@media (min-width: 768px) {
+  .responsive-input {
+    min-width: 300px;
+  }
+}
+
+/* Responsive button sizing */
+.responsive-btn {
+  width: 100%;
+  padding: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .responsive-btn {
+    width: auto;
+    padding: 0.5rem 1rem;
+  }
+}
+
+/* Responsive card layout */
+.responsive-card {
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .responsive-card {
+    margin-bottom: 0;
+  }
+}
