@@ -1,0 +1,22 @@
+# env files (ignore ONLY real env)
+.env
+frontend/.env
+backend/.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+todo_app.egg-info/
+
+# node
+node_modules/
+
+# claude TEMP files only
+tmpclaude*
+backend/tmpclaude*
+frontend/tmpclaude*
+
+# windows junk
+nul
+.DS_Store
