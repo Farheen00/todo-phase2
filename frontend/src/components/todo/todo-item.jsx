@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 const TodoItem = ({ todo, onUpdate, onDelete, onToggleComplete }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(todo.title);
+  const [editDescription, setEditDescription] = useState(todo.description || '');
 
   const handleToggle = async () => {
     await onToggleComplete(todo.id);
@@ -13,7 +14,10 @@ const TodoItem = ({ todo, onUpdate, onDelete, onToggleComplete }) => {
   const handleEdit = async () => {
     if (editText.trim() === '') return;
 
-    await onUpdate(todo.id, { title: editText });
+    await onUpdate(todo.id, {
+      title: editText.trim(),
+      description: editDescription.trim() || null
+    });
     setIsEditing(false);
   };
 
@@ -23,98 +27,148 @@ const TodoItem = ({ todo, onUpdate, onDelete, onToggleComplete }) => {
     }
   };
 
-  return (
-    <li className="px-4 py-3 sm:px-6 sm:py-4 bg-white rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between space-y-3 sm:space-y-0">
-        <div className="flex items-start flex-1">
+  if (isEditing) {
+    return (
+      <div className="bg-white rounded-2xl shadow-lg p-5 border border-indigo-200 hover:shadow-xl transition-all duration-300">
+        <div className="space-y-3">
           <input
-            type="checkbox"
-            checked={todo.completed}
-            onChange={handleToggle}
-            className="h-4 w-4 sm:h-5 sm:w-5 mt-0.5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 cursor-pointer"
+            type="text"
+            value={editText}
+            onChange={(e) => setEditText(e.target.value)}
+            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+            placeholder="Task title"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                handleEdit();
+              } else if (e.key === 'Escape') {
+                setEditText(todo.title);
+                setEditDescription(todo.description || '');
+                setIsEditing(false);
+              }
+            }}
+            autoFocus
           />
-          <div className="ml-3 sm:ml-4 min-w-0 flex-1">
-            {isEditing ? (
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <input
-                  type="text"
-                  value={editText}
-                  onChange={(e) => setEditText(e.target.value)}
-                  className="flex-1 min-w-0 block w-full px-3 py-1 sm:px-4 sm:py-2 rounded-lg border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-200 text-sm sm:text-base"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      handleEdit();
-                    } else if (e.key === 'Escape') {
-                      setEditText(todo.title);
-                      setIsEditing(false);
-                    }
-                  }}
-                  autoFocus
-                />
-                <div className="flex gap-2 mt-2 sm:mt-0">
-                  <button
-                    onClick={handleEdit}
-                    className="inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-200"
-                  >
-                    Save
-                  </button>
-                  <button
-                    onClick={() => {
-                      setEditText(todo.title);
-                      setIsEditing(false);
-                    }}
-                    className="inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg text-gray-700 bg-gray-200 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition duration-200"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <p
-                  className={`text-sm sm:text-base font-medium ${todo.completed ? 'line-through text-gray-500' : 'text-gray-900'} transition-colors duration-200`}
-                  onDoubleClick={() => setIsEditing(true)}
-                >
-                  {todo.title}
-                </p>
-                {todo.description && (
-                  <p className={`mt-1 text-xs sm:text-sm ${todo.completed ? 'text-gray-400' : 'text-gray-600'} break-words max-w-full`}>{todo.description}</p>
-                )}
-              </>
-            )}
+          <textarea
+            value={editDescription}
+            onChange={(e) => setEditDescription(e.target.value)}
+            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 resize-none"
+            placeholder="Description (optional)"
+            rows={2}
+          />
+          <div className="flex gap-2">
+            <button
+              onClick={handleEdit}
+              className="flex-1 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white text-sm font-medium rounded-xl hover:from-green-600 hover:to-emerald-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 shadow-md hover:shadow-lg"
+            >
+              Save
+            </button>
+            <button
+              onClick={() => {
+                setEditText(todo.title);
+                setEditDescription(todo.description || '');
+                setIsEditing(false);
+              }}
+              className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all duration-200"
+            >
+              Cancel
+            </button>
           </div>
         </div>
+      </div>
+    );
+  }
 
-        <div className="flex items-center space-x-1 sm:space-x-2 ml-0 sm:ml-4 mt-2 sm:mt-0">
+  return (
+    <div className={`group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 p-5 border ${
+      todo.completed ? 'border-green-200 bg-green-50/30' : 'border-gray-200'
+    } hover:scale-[1.02] hover:-translate-y-1`}>
+      {/* Header with checkbox and actions */}
+      <div className="flex items-start justify-between mb-3">
+        {/* Custom Animated Checkbox */}
+        <label className="flex items-center cursor-pointer group/checkbox">
+          <div className="relative">
+            <input
+              type="checkbox"
+              checked={todo.completed}
+              onChange={handleToggle}
+              className="sr-only peer"
+            />
+            <div className={`w-6 h-6 border-2 rounded-lg transition-all duration-300 flex items-center justify-center ${
+              todo.completed
+                ? 'bg-gradient-to-br from-green-500 to-emerald-500 border-green-500 scale-110'
+                : 'border-gray-300 bg-white group-hover/checkbox:border-indigo-400'
+            }`}>
+              {todo.completed && (
+                <svg className="w-4 h-4 text-white animate-checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                </svg>
+              )}
+            </div>
+          </div>
+        </label>
+
+        {/* Action Buttons */}
+        <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
           <button
             onClick={() => setIsEditing(true)}
-            className="inline-flex items-center px-2 py-1 sm:px-3 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-200"
+            className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors duration-200"
             title="Edit task"
           >
-            Edit
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
           </button>
-
           <button
             onClick={handleDelete}
-            className="inline-flex items-center px-2 py-1 sm:px-3 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-200"
+            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200"
             title="Delete task"
           >
-            Delete
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
           </button>
         </div>
       </div>
 
-      <div className="mt-2 sm:mt-3 flex flex-col sm:flex-row sm:items-center justify-between pt-2 border-t border-gray-100 space-y-1 sm:space-y-0">
-        <div className="text-xs text-gray-500">
-          Created: {new Date(todo.created_at).toLocaleDateString()}
-        </div>
-        {todo.updated_at !== todo.created_at && (
-          <div className="text-xs text-gray-500">
-            Updated: {new Date(todo.updated_at).toLocaleDateString()}
-          </div>
+      {/* Content */}
+      <div className="ml-8">
+        <h3 className={`text-base font-semibold mb-2 transition-all duration-200 ${
+          todo.completed
+            ? 'line-through text-gray-500'
+            : 'text-gray-800'
+        }`}>
+          {todo.title}
+        </h3>
+
+        {todo.description && (
+          <p className={`text-sm mb-3 transition-all duration-200 ${
+            todo.completed
+              ? 'text-gray-400 line-through'
+              : 'text-gray-600'
+          }`}>
+            {todo.description}
+          </p>
         )}
+
+        {/* Footer with dates */}
+        <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+          <div className="flex items-center space-x-1 text-xs text-gray-500">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>{new Date(todo.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+          </div>
+
+          {todo.completed && (
+            <div className="flex items-center space-x-1">
+              <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
+                ✓ Done
+              </span>
+            </div>
+          )}
+        </div>
       </div>
-    </li>
+    </div>
   );
 };
 
